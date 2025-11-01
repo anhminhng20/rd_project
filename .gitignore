@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Python version
+.python-version
+
+# Environment files
+env_files/local.env
+.env
+
+# Database
+*.sqlite3
+db.sqlite3
+
