@@ -1,0 +1,280 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .csv-import-panel {
+        background-color: #79aec8;
+        border: 1px solid #417690;
+        border-radius: 4px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+
+    .csv-import-panel h2 {
+        color: #fff;
+        margin-top: 0;
+        font-size: 18px;
+    }
+
+    .csv-import-panel p {
+        color: #fff;
+        margin-bottom: 15px;
+    }
+
+    .csv-import-btn {
+        display: inline-block;
+        background-color: #417690;
+        color: #fff;
+        padding: 10px 15px;
+        text-decoration: none;
+        border-radius: 4px;
+        font-weight: normal;
+        transition: background-color 0.3s;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .csv-import-btn:hover {
+        background-color: #205067;
+        color: #fff;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+        background-color: #fff;
+        margin: 10% auto;
+        padding: 0;
+        border: 1px solid #ccc;
+        width: 50%;
+        max-width: 600px;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+        background-color: #417690;
+        color: #fff;
+        padding: 15px 20px;
+        border-radius: 4px 4px 0 0;
+        position: relative;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: normal;
+    }
+
+    .close {
+        color: #fff;
+        position: absolute;
+        right: 15px;
+        top: 10px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: #ffc;
+    }
+
+    .modal-body {
+        padding: 20px;
+        background-color: #f8f8f8;
+    }
+
+    .import-form {
+        margin: 0;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: normal;
+        color: #666;
+        font-size: 13px;
+    }
+
+    .form-group input[type="file"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+        background-color: #fff;
+        color: #333;
+    }
+
+    .form-group select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+        background-color: #fff;
+        color: #333;
+    }
+
+    .form-group select:focus,
+    .form-group input[type="file"]:focus {
+        outline: none;
+        border-color: #417690;
+        box-shadow: 0 0 0 2px rgba(65, 118, 144, 0.1);
+    }
+
+    .modal-footer {
+        padding: 15px 20px;
+        background-color: #f8f8f8;
+        border-top: 1px solid #eee;
+        border-radius: 0 0 4px 4px;
+        text-align: right;
+    }
+
+    .btn-cancel {
+        background-color: #ba2121;
+        color: #fff;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        margin-right: 10px;
+    }
+
+    .btn-cancel:hover {
+        background-color: #a41515;
+    }
+
+    .btn-submit {
+        background-color: #417690;
+        color: #fff;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .btn-submit:hover {
+        background-color: #205067;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="csv-import-panel">
+    <h2>CSV Import Tool</h2>
+    <p>Click the button below to import CSV files for Products, Customers, and Employees.</p>
+    <button id="openModalBtn" class="csv-import-btn">Import CSV File</button>
+</div>
+
+<div id="importModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="close">&times;</span>
+            <h2>Import CSV File</h2>
+        </div>
+
+        <div class="modal-body">
+            <form class="import-form" id="importForm">
+                <div class="form-group">
+                    <label for="model_choice">Select Model:</label>
+                    <select name="model_choice" id="model_choice" required>
+                        <option value="">-- Select a model --</option>
+                        <option value="product">Product</option>
+                        <option value="customer">Customer</option>
+                        <option value="employee">Employee</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="csv_file">Choose CSV File:</label>
+                    <input type="file" name="csv_file" id="csv_file" accept=".csv" required>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+            <button type="submit" form="importForm" class="btn-submit">Upload (Not functional yet)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Get the modal
+    var modal = document.getElementById("importModal");
+
+    // Get the button that opens the modal
+    var btn = document.getElementById("openModalBtn");
+
+    // Get the <span> element that closes the modal
+    var span = document.getElementsByClassName("close")[0];
+
+    // Get the cancel button
+    var cancelBtn = document.getElementById("cancelBtn");
+
+    // When the user clicks the button, open the modal
+    btn.onclick = function() {
+        modal.style.display = "block";
+    }
+
+    // When the user clicks on <span> (x), close the modal
+    span.onclick = function() {
+        modal.style.display = "none";
+        document.getElementById('importForm').reset();
+    }
+
+    // When the user clicks cancel button, close the modal
+    cancelBtn.onclick = function() {
+        modal.style.display = "none";
+        document.getElementById('importForm').reset();
+    }
+
+    // When the user clicks anywhere outside of the modal, close it
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+            document.getElementById('importForm').reset();
+        }
+    }
+
+    // Handle form submission - just show alert for now
+    document.getElementById('importForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        var modelChoice = document.getElementById('model_choice').value;
+        var csvFile = document.getElementById('csv_file').files[0];
+
+        if (csvFile && modelChoice) {
+            alert('CSV file selected: ' + csvFile.name + '\nModel: ' + modelChoice + '\n\nImport functionality will be implemented later.');
+            document.getElementById('importForm').reset();
+        } else {
+            alert('Please select both a model and a CSV file.');
+        }
+    });
+</script>
+
+{{ block.super }}
+{% endblock %}

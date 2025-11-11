@@ -19,8 +19,7 @@ services:
   web:
     build: .
     container_name: rd_project_web
-    # command: gunicorn --bind 0.0.0.0:8000 --workers 4 --reload rd_project.wsgi:application
-    command: sleep infinity
+    command: gunicorn --bind 0.0.0.0:8000 --workers 4 --reload rd_project.wsgi:application
     volumes:
       - .:/app:z
     ports:

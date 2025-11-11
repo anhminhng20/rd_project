@@ -17,7 +17,9 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
+from api.views import import_csv_view
 
 urlpatterns = [
+    path("admin/import-csv/", import_csv_view, name="import_csv"),
     path("admin/", admin.site.urls),
 ]

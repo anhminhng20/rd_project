@@ -39,9 +39,6 @@ RUN uv sync --all-groups --no-install-project --frozen
 # Copy rest of the project
 COPY . /app/
 
-# Collect static files (will be useful later)
-RUN python manage.py collectstatic --noinput || true
-
 # Expose port
 EXPOSE 8000
 
